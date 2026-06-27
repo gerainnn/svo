@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prosto Zvonki</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="js/icons.js"></script>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">Prosto Zvonki</div>
+      <p class="login-subtitle">Звонки, чат, файлы, каналы — без серверов</p>
+      <input type="text" id="login-username" placeholder="Имя пользователя" maxlength="32" autocomplete="off">
+      <input type="password" id="login-password" placeholder="Пароль" autocomplete="off">
+      <label class="remember-row"><input type="checkbox" id="remember-me" checked> Запомнить меня</label>
+      <button id="login-btn" class="btn-primary">Войти</button>
+      <p class="login-hint">Любое имя и пароль. При первом входе аккаунт создаётся автоматически.</p>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="app-screen" class="app hidden">
+    <!-- Col 1: Guild bar -->
+    <div class="guild-bar">
+      <button class="guild-btn dm-btn" id="dm-btn" title="Личные сообщения"><span>DM</span></button>
+      <div class="guild-sep"></div>
+      <div id="guild-list" class="guild-list"></div>
+      <button class="guild-btn add-btn" id="add-guild-btn" title="Создать / войти в группу">+</button>
+    </div>
+
+    <!-- Col 2: Channel bar -->
+    <div class="channel-bar">
+      <div class="channel-header" id="channel-header">
+        <span id="view-title">Личные сообщения</span>
+      </div>
+      <div class="channel-scroll" id="channel-list"></div>
+      <div class="voice-panel hidden" id="voice-panel">
+        <div class="voice-panel-top">
+          <span id="voice-panel-name"></span>
+          <button id="voice-leave-btn" class="mini-btn" title="Выйти">✕</button>
+        </div>
+        <div class="voice-panel-btns">
+          <button id="voice-mute-btn" class="vc-btn" title="Микрофон"></button>
+          <button id="voice-cam-btn" class="vc-btn" title="Камера"></button>
+          <button id="voice-screen-btn" class="vc-btn" title="Экран"></button>
+        </div>
+        <div class="mic-bar"><div class="mic-bar-fill" id="mic-bar-fill"></div></div>
+      </div>
+      <div class="user-bar">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div class="user-meta">
+          <div class="user-name" id="user-name"></div>
+          <div class="user-status" id="user-status">Подключение…</div>
+        </div>
+        <button id="profile-btn" class="bar-btn" title="Профиль"></button>
+        <button id="settings-btn" class="bar-btn" title="Настройки"></button>
+        <button id="logout-btn" class="bar-btn logout-btn" title="Выйти из аккаунта">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Col 3: Chat -->
+    <div class="chat-col">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">💬</div>
+        <p>Выберите чат или канал чтобы начать общение</p>
+      </div>
+
+      <div id="chat-view" class="chat-view hidden">
+        <div class="chat-top">
+          <div class="chat-top-left">
+            <span id="chat-title"></span>
+            <div class="typing hidden" id="typing-indicator">
+              <span id="typing-text">печатает</span>
+              <span class="typing-dots"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="chat-top-right">
+            <button id="bg-btn" class="bar-btn" title="Фон чата"></button>
+            <button id="search-btn" class="bar-btn" title="Поиск"></button>
+            <button id="call-voice-btn" class="bar-btn" title="Аудиозвонок"></button>
+            <button id="call-video-btn" class="bar-btn" title="Видеозвонок"></button>
+          </div>
+        </div>
+        <div class="msg-scroll"><div class="messages" id="messages"></div></div>
+        <div class="search-bar hidden" id="search-bar">
+          <input type="text" id="search-input" placeholder="Поиск по сообщениям…" autocomplete="off">
+          <span id="search-count" class="search-count"></span>
+          <button id="search-close" class="mini-btn">✕</button>
+        </div>
+        <div class="reply-bar hidden" id="reply-bar">
+          <div class="reply-bar-content">
+            <span class="reply-bar-label" id="reply-label"></span>
+            <span class="reply-bar-text" id="reply-text"></span>
+          </div>
+          <button id="cancel-reply-btn" class="mini-btn">✕</button>
+        </div>
+        <div class="input-bar">
+          <button id="attach-btn" class="bar-btn" title="Прикрепить файл"></button>
+          <button id="folder-btn" class="bar-btn" title="Отправить папку"></button>
+          <input type="file" id="file-input" multiple hidden>
+          <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+          <input type="file" id="bg-input" accept="image/*" hidden>
+          <div class="input-wrap">
+            <input type="text" id="msg-input" placeholder="Напишите сообщение…" autocomplete="off">
+            <button id="emoji-btn" class="bar-btn emoji-toggle" title="Эмодзи"></button>
+          </div>
+          <button id="send-btn" class="bar-btn send-btn" title="Отправить"></button>
+        </div>
+      </div>
+
+      <div id="thread-panel" class="thread-panel hidden">
+        <div class="thread-top">
+          <span>Ветка</span>
+          <button id="close-thread-btn" class="bar-btn">✕</button>
+        </div>
+        <div class="thread-scroll"><div class="thread-msgs" id="thread-msgs"></div></div>
+        <div class="thread-input-bar">
+          <input type="text" id="thread-input" placeholder="Ответ в ветке…" autocomplete="off">
+          <button id="thread-send-btn" class="bar-btn send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EMOJI PICKER ===== -->
+  <div id="emoji-picker" class="emoji-picker hidden">
+    <div class="emoji-cats" id="emoji-cats"></div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+  </div>
+
+  <!-- ===== CALL OVERLAY ===== -->
+  <div id="call-overlay" class="call-overlay hidden">
+    <div class="call-top">
+      <span id="call-title"></span><span id="call-timer">00:00</span>
+      <button id="call-minimize-btn" class="call-btn mini-call-btn" title="Свернуть">─</button>
+    </div>
+    <div class="call-grid" id="call-grid"></div>
+    <div class="call-hint">ПКМ по участнику — громкость, мут, толчок, ЛС</div>
+    <div class="call-bottom">
+      <button id="mute-btn" class="call-btn" title="Микрофон"></button>
+      <button id="deafen-btn" class="call-btn" title="Заглушить входящий звук"></button>
+      <button id="cam-btn" class="call-btn" title="Камера"></button>
+      <button id="screen-btn" class="call-btn" title="Демонстрация экрана"></button>
+      <button id="hangup-btn" class="call-btn hangup" title="Завершить"></button>
+    </div>
+  </div>
+
+  <!-- ===== MINIMIZED CALL ===== -->
+  <div id="call-mini" class="call-mini hidden">
+    <div class="call-mini-info">
+      <span id="call-mini-title"></span>
+      <span id="call-mini-timer">00:00</span>
+    </div>
+    <div class="call-mini-btns">
+      <button id="call-mini-mute" class="call-btn-sm" title="Микрофон"></button>
+      <button id="call-mini-expand" class="call-btn-sm" title="Развернуть">⛶</button>
+      <button id="call-mini-hangup" class="call-btn-sm hangup" title="Завершить"></button>
+    </div>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div id="incoming-call-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">Входящий звонок</div>
+      <div id="incoming-call-from" class="modal-subtitle"></div>
+      <div class="modal-btns">
+        <button id="accept-call-btn" class="btn-primary">Принять</button>
+        <button id="reject-call-btn" class="btn-danger">Отклонить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-friend-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">Добавить в друзья</div>
+      <input type="text" id="friend-input" placeholder="Имя пользователя" autocomplete="off">
+      <div class="modal-btns">
+        <button id="add-friend-confirm" class="btn-primary">Отправить запрос</button>
+        <button id="add-friend-cancel" class="btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="friend-req-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">Запрос в друзья</div>
+      <div id="friend-req-from" class="modal-subtitle"></div>
+      <div class="modal-btns">
+        <button id="accept-friend-btn" class="btn-primary">Принять</button>
+        <button id="reject-friend-btn" class="btn-danger">Отклонить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-guild-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">Группа</div>
+      <div class="modal-tabs">
+        <button id="tab-create" class="modal-tab active">Создать</button>
+        <button id="tab-join" class="modal-tab">Войти по коду</button>
+      </div>
+      <div id="create-form">
+        <input type="text" id="guild-name-input" placeholder="Название группы" autocomplete="off">
+        <div class="modal-btns">
+          <button id="create-confirm" class="btn-primary">Создать</button>
+          <button id="create-cancel" class="btn-secondary">Отмена</button>
+        </div>
+      </div>
+      <div id="join-form" class="hidden">
+        <input type="text" id="guild-code-input" placeholder="Код (например: AB12CD)" autocomplete="off" style="text-transform:uppercase">
+        <div class="modal-btns">
+          <button id="join-confirm" class="btn-primary">Войти</button>
+          <button id="join-cancel" class="btn-secondary">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-channel-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">Создать канал</div>
+      <div class="modal-tabs">
+        <button id="tab-text-ch" class="modal-tab active">Текстовый</button>
+        <button id="tab-voice-ch" class="modal-tab">Голосовой</button>
+      </div>
+      <input type="text" id="channel-name-input" placeholder="Название канала" autocomplete="off">
+      <div class="modal-btns">
+        <button id="channel-confirm" class="btn-primary">Создать</button>
+        <button id="channel-cancel" class="btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="group-info-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title" id="group-info-title"></div>
+      <div class="modal-subtitle">Код приглашения:</div>
+      <div class="group-code" id="group-code"></div>
+      <button id="copy-code-btn" class="btn-secondary full-btn">📋 Копировать код</button>
+      <div class="modal-subtitle" style="margin-top:16px"><span id="group-members-title">Участники:</span></div>
+      <div id="group-members" class="group-members"></div>
+      <div class="modal-btns" style="margin-top:16px">
+        <button id="leave-group-btn" class="btn-danger">Покинуть</button>
+        <button id="group-info-close" class="btn-secondary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-picker" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-title">Выберите источник</div>
+      <div id="screen-sources" class="screen-sources"></div>
+      <div class="modal-btns"><button id="screen-cancel" class="btn-secondary">Отмена</button></div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-title">Настройки</div>
+      <div class="settings-group">
+        <div class="settings-group-title">Устройства</div>
+        <label class="settings-field"><span>Микрофон</span><select id="set-audio-in" class="settings-select"></select></label>
+        <label class="settings-field"><span>Камера</span><select id="set-video-in" class="settings-select"></select></label>
+        <label class="settings-field"><span>Динамик</span><select id="set-audio-out" class="settings-select"></select></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Звук</div>
+        <label class="settings-field"><span>Громкость</span><div class="slider-row"><input type="range" id="set-out-vol" min="0" max="100" value="100" class="slider"><span id="out-vol-val" class="slider-val">100%</span></div></label>
+        <label class="settings-field"><span>Усиление микрофона</span><div class="slider-row"><input type="range" id="set-mic-gain" min="0" max="200" value="100" class="slider"><span id="mic-gain-val" class="slider-val">100%</span></div></label>
+        <div class="settings-toggle"><span>🔇 Шумоподавление</span><div class="toggle on" id="toggle-noise"></div></div>
+        <label class="settings-field"><span>Порог шумоподавления</span><div class="slider-row"><input type="range" id="set-noise-thresh" min="0" max="30" value="8" class="slider"><span id="noise-thresh-val" class="slider-val">8</span></div></label>
+        <div class="settings-field"><span>Тест микрофона</span><button id="mic-test-btn" class="btn-secondary small-btn">Начать</button></div>
+        <div class="mic-test-bar"><div class="mic-test-fill" id="mic-test-fill"></div></div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Оформление</div>
+        <div class="settings-toggle"><span>Тема</span><div class="theme-switch"><button id="theme-dark-btn" class="theme-opt active" data-theme="dark">Тёмная</button><button id="theme-light-btn" class="theme-opt" data-theme="light">Светлая</button></div></div>
+        <div class="settings-toggle"><span>Цвет акцента</span><div class="accent-picker" id="accent-picker"></div></div>
+        <label class="settings-field"><span>Размер интерфейса</span><select id="set-scale" class="settings-select"><option value="auto">Авто (по размеру окна)</option><option value="0.75">Очень мелкий</option><option value="0.88">Мелкий</option><option value="1.0">Обычный</option><option value="1.1">Крупный</option><option value="1.2">Очень крупный</option><option value="1.3">Огромный</option></select></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Демонстрация экрана</div>
+        <label class="settings-field"><span>Разрешение</span><select id="set-screen-res" class="settings-select"><option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option><option value="1440p">1440p</option><option value="native">Максимальное</option></select></label>
+        <label class="settings-field"><span>FPS</span><select id="set-screen-fps" class="settings-select"><option value="15">15</option><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option></select></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Уведомления</div>
+        <div class="settings-toggle"><span>Уведомления на рабочем столе</span><div class="toggle" id="toggle-notif"></div></div>
+        <div class="settings-toggle"><span>Звук уведомлений</span><div class="toggle" id="toggle-sound"></div></div>
+      </div>
+      <div class="modal-btns" style="margin-top:16px"><button id="settings-close" class="btn-primary">Готово</button></div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE MODAL ===== -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-title">Профиль</div>
+      <div class="profile-header">
+        <div class="profile-av-wrap">
+          <div class="profile-av" id="profile-av"></div>
+          <button id="change-av-btn" class="av-change-btn" title="Сменить аватар">📷</button>
+          <input type="file" id="av-input" accept="image/*" hidden>
+        </div>
+        <div class="profile-info">
+          <div class="profile-username" id="profile-username"></div>
+          <div class="profile-activity" id="profile-activity"></div>
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Статус</div>
+        <input type="text" id="profile-status" placeholder="Чем занимаюсься…" maxlength="128" class="settings-input">
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Отображаемое имя</div>
+        <input type="text" id="profile-displayname" placeholder="Как вас видят другие" maxlength="32" class="settings-input">
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Заметка о себе</div>
+        <textarea id="profile-bio" placeholder="Пара слов о себе…" maxlength="500" class="settings-textarea"></textarea>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Статистика</div>
+        <div class="profile-stats" id="profile-stats"></div>
+      </div>
+      <div class="modal-btns" style="margin-top:16px">
+        <button id="profile-save" class="btn-primary">Сохранить</button>
+        <button id="profile-cancel" class="btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FILE VIEWER MODAL ===== -->
+  <div id="file-viewer-modal" class="modal hidden">
+    <div class="modal-card wide" style="text-align:left">
+      <div class="file-viewer-header">
+        <span id="file-viewer-name"></span>
+        <div class="file-viewer-btns">
+          <button id="file-scan-btn" class="btn-secondary small-btn">🛡 Проверить</button>
+          <button id="file-viewer-close" class="mini-btn">✕</button>
+        </div>
+      </div>
+      <div id="file-scan-result" class="file-scan-result hidden"></div>
+      <pre class="file-viewer-code" id="file-viewer-code"></pre>
+    </div>
+  </div>
+
+  <!-- ===== USER CONTEXT MENU ===== -->
+  <div id="user-context-menu" class="context-menu hidden">
+    <div class="ctx-header" id="ctx-username"></div>
+    <div class="ctx-section">
+      <div class="ctx-label">Действия</div>
+      <button id="ctx-dm-btn" class="ctx-btn">💬 Открыть личные сообщения</button>
+      <button id="ctx-addfriend-btn" class="ctx-btn">➕ Добавить в друзья</button>
+      <button id="ctx-nudge-quick-btn" class="ctx-btn">👆 Толкнуть</button>
+    </div>
+    <div class="ctx-section">
+      <div class="ctx-label">Громкость пользователя <span class="ctx-hint">(можно выше 100%)</span></div>
+      <div class="slider-row"><input type="range" id="ctx-vol-slider" min="0" max="200" value="100" class="slider"><span id="ctx-vol-val" class="slider-val">100%</span></div>
+    </div>
+    <div class="ctx-section">
+      <button id="ctx-mute-user-btn" class="ctx-btn">🔇 Заглушить для себя</button>
+    </div>
+    <div class="ctx-section">
+      <div class="ctx-label">Толчок с сообщением</div>
+      <div class="nudge-row"><input type="text" id="ctx-nudge-input" placeholder="Сообщение (необязательно)" maxlength="120" autocomplete="off"><button id="ctx-nudge-btn" class="ctx-btn nudge-send" title="Толкнуть">👆</button></div>
+    </div>
+  </div>
+
+  <!-- ===== FLOATERS ===== -->
+  <div id="toast-container" class="toast-container"></div>
+  <div id="file-progress-container" class="file-progress-container"></div>
+
+  <script src="js/emoji-data.js"></script>
+  <script src="js/renderer.js"></script>
+</body>
+</html>

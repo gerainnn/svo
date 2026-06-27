@@ -1,0 +1,43 @@
+{
+  "name": "prosto-zvonki",
+  "version": "1.0.0",
+  "description": "Минималистичное P2P приложение для звонков, чата и передачи файлов",
+  "main": "main.js",
+  "author": "Prosto Zvonki",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE=& electron .",
+    "build": "electron-builder --win portable --x64",
+    "build:installer": "electron-builder --win nsis --x64",
+    "build:downloader": "electron-builder --config downloader-builder.json --win portable --x64"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.prostozvonki.app",
+    "productName": "ProstoZvonki",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "vendor/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": null
+    },
+    "portable": {
+      "artifactName": "ProstoZvonki.exe"
+    }
+  }
+}

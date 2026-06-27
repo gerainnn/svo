@@ -1,0 +1,15 @@
+# Зависимости
+node_modules/
+downloader/node_modules/
+
+# Сборки (exe выкладывается в GitHub Releases, а не в исходники)
+dist/
+dist-downloader/
+
+# Конфиг загрузчика, создаётся пользователем
+downloader-config.json
+
+# Системное / мусор
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,22 @@
+{
+  "appId": "com.prostozvonki.downloader",
+  "productName": "ProstoZvonkiDownloader",
+  "directories": {
+    "output": "dist-downloader"
+  },
+  "extraMetadata": {
+    "main": "downloader/main.js"
+  },
+  "files": [
+    "downloader/main.js",
+    "downloader/index.html",
+    "package.json"
+  ],
+  "win": {
+    "target": "portable",
+    "icon": null
+  },
+  "portable": {
+    "artifactName": "ProstoZvonkiDownloader.exe"
+  }
+}

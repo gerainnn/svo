@@ -1,0 +1,32 @@
+{
+  "name": "prosto-zvonki-downloader",
+  "version": "1.0.0",
+  "description": "Загрузчик Prosto Zvonki",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  },
+  "build": {
+    "appId": "com.prostozvonki.downloader",
+    "productName": "ProstoZvonkiDownloader",
+    "directories": {
+      "output": "../dist-downloader"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": null
+    },
+    "portable": {
+      "artifactName": "ProstoZvonkiDownloader.exe"
+    }
+  }
+}
